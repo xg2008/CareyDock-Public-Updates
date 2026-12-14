@@ -1,0 +1,8 @@
+{
+  "name": "mediadock-workbench",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": { "node": ">=22.23.5" },
+  "scripts": { "start": "node workbench/server.mjs", "verify": "node scripts/verify.mjs" }
+}

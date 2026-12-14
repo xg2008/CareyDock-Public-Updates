@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "CareyDock Gemini 消费端桥接",
+  "version": "1.5.1",
+  "description": "为四个独立示例工位接收与回传 Gemini 网页任务。",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CareyDock 桥接设置"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+.handoff-open {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 4px 10px;
+  padding: 6px 10px;
+  background: var(--t3-hover);
+  color: var(--t3-fg);
+  border: 1px solid var(--t3-border);
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.handoff-open:hover, [data-handoff-open][data-active] { border-color: #10b981; }
+#handoff {
+  --line: var(--t3-border, var(--border-strong, #8885));
+  --surface: var(--t3-card-bg, var(--panel, Canvas));
+  --subtle: var(--t3-muted, var(--muted, GrayText));
+  width: min(460px, calc(100vw - 16px));
+  max-width: 100%;
+  max-height: calc(100dvh - 16px);
+  margin: auto;
+  padding: clamp(12px, 4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--t3-fg, var(--fg, CanvasText));
+  font: 13px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;
+  box-shadow: 0 16px 50px #0003;
+  overscroll-behavior: contain;
+}
+#handoff::backdrop { background: #10121a66; }
+#handoff [hidden] { display: none !important; }
+#handoff :is(header,.row,nav) { display: flex; align-items: center; gap: 6px; }
+#handoff header, #handoff .between { justify-content: space-between; }
+#handoff strong { font-size: 16px; }
+#handoff nav { margin-top: 12px; }
+#handoff nav button { flex: 1; }
+#handoff button, #handoff input, #handoff select, #handoff textarea {
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-width: 0;
+}
+#handoff button { cursor: pointer; white-space: nowrap; }
+#handoff button:disabled { opacity: .6; cursor: default; }
+#handoff button:hover, #handoff button[aria-pressed=true] { border-color: #10b981; background: #10b98118; }
+#handoff .primary { color: white; background: #047857; border: 1px solid #047857; width:100%; margin-top:14px; }
+#handoff .primary:hover { background: #066348; }
+#handoff label, #handoff section { display: block; margin: 11px 0 4px; }
+#handoff :is(input:not([type=checkbox]),select,textarea,progress) { width: 100%; }
+#handoff textarea { resize: vertical; }
+#handoff input[type=checkbox] { accent-color: #059669; }
+#handoff small, #handoff p { display: block; margin: 6px 0; font-size: 12px; overflow-wrap: anywhere; }
+#handoff small { color: var(--subtle); }
+#handoff progress { display:block; height:10px; margin:9px 0; border:0; accent-color:#10b981; }
+#handoff progress::-webkit-progress-bar { background: #80808033; border-radius: 6px; }
+#handoff progress::-webkit-progress-value { background:#10b981; border-radius: 6px; }
+#handoff .danger { color: light-dark(#b73824,#ffad91); }
+#handoff .abort { width:100%; margin-top:8px; }
+#handoff .summary { padding:10px; border:1px solid var(--line); border-radius:9px; }
+#handoff .check { display: flex; gap: 7px; align-items: center; }
+#handoff #ho-thread, #handoff [data-default] { margin-top: 6px; }
+#handoff [data-destination] { margin-bottom: 0; color: inherit; }
+#handoff [data-location-title] { overflow-wrap: anywhere; }
+#handoff .summary [data-change] { padding: 3px 8px; }

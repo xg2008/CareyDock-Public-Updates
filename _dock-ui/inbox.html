@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;font:14px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;color:light-dark(#20242a,#eee);--muted:light-dark(#606875,#b3bac4)}
+body{margin:0}*{box-sizing:border-box}article{padding:16px;border:1px solid #8885;border-radius:16px;background:light-dark(#fff,#212326)}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header strong{font-size:15px}small,p{color:var(--muted);font-size:12px}small{max-width:126px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}input{font:inherit;background:#8881;color:inherit;border:1px solid #8885;border-radius:7px;padding:6px 8px}#title{width:100%;margin:9px 0 6px}#mins{width:66px;text-align:right}p{margin:4px 0 12px}button{cursor:pointer;font:inherit;border:0;color:inherit;background:none;border-radius:7px;padding:6px 8px}button:hover{background:#8882}button:disabled{opacity:.5}#stars button{font:24px/1.3 'Segoe UI Symbol',sans-serif;padding:2px;color:#9299a4}#stars .on{color:#e9a029}#ok{background:#12604b;color:white;padding:7px 14px}#ok:hover{background:#19795e}footer{font-size:13px}#error{color:light-dark(#b33327,#ff978e)}
+</style><article id="card" hidden role="dialog" aria-labelledby="heading">
+<header><strong id="heading">加入今天的工作计划？</strong><small id="project"></small></header>
+<input id="title" maxlength="100" aria-label="任务名称">
+<div class="row"><div id="stars" role="group" aria-label="项目重要程度"></div><label>预计 <input id="mins" type="number" min="5" max="720" value="60"> 分钟</label></div>
+<p id="info">本机优先安排高星项目，超出工时的部分标记为待顺延。</p><p id="error" role="alert"></p>
+<footer><button data-action="ignore">今日忽略</button><button data-action="later">15 分钟后</button><button id="ok" data-action="accept">确认加入</button></footer></article>
+<script src="/inbox.js"></script></html>

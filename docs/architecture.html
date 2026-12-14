@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CareyDock Public v1.5.1 · 核心架构全景</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px;
+    height: 860px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 12% 10%, #eef4ff 0%, #f7f8fb 48%, #f2f5fa 100%);
+    color: #0f172a;
+    padding: 34px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 22px;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+  }
+  .title h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+  .title p {
+    font-size: 13.5px;
+    color: #475569;
+    margin-top: 3px;
+  }
+  .badges {
+    display: flex;
+    gap: 10px;
+  }
+  .badge {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #dbe4f3;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1e40af;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .badge.green { color: #047857; border-color: #bbf7d0; background: #ecfdf5; }
+  .badge.purple { color: #6d28d9; border-color: #ddd6fe; background: #f5f3ff; }
+
+  .quote-bar {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 65%, #1e3a8a 100%);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 15px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+  }
+  .quote-main {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .quote-main span { color: #60a5fa; }
+  .quote-sub {
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 0.95fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 12px;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    text-transform: uppercase;
+  }
+  .pill.amber { background: #fffbeb; color: #b45309; }
+  .pill.teal { background: #f0fdfa; color: #0f766e; }
+  .card h2 {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: #64748b;
+    line-height: 1.5;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+  }
+  .item {
+    border: 1px solid #e8eef7;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .item .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .item.green .dot { background: #d1fae5; color: #047857; }
+  .item.purple .dot { background: #ede9fe; color: #6d28d9; }
+  .item.amber .dot { background: #fef3c7; color: #b45309; }
+  .item.rose .dot { background: #ffe4e6; color: #be123c; }
+  .item strong {
+    display: block;
+    font-size: 13.5px;
+    color: #0f172a;
+    margin-bottom: 2px;
+  }
+  .item span {
+    font-size: 12px;
+    color: #475569;
+    line-height: 1.42;
+    display: block;
+  }
+  .flow-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .mini {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .mini b { font-size: 13px; color: #1e3a8a; display: block; margin-bottom: 3px; }
+  .mini p { font-size: 11.8px; color: #475569; line-height: 1.42; }
+
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .step {
+    border-left: 3px solid #2563eb;
+    background: #f8fafc;
+    border-radius: 0 12px 12px 0;
+    padding: 10px 13px;
+  }
+  .step.teal { border-left-color: #0d9488; }
+  .step.amber { border-left-color: #d97706; }
+  .step b { font-size: 13px; color: #0f172a; display: block; margin-bottom: 3px; }
+  .step p { font-size: 12px; color: #475569; line-height: 1.45; }
+
+  .footer-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 11px 20px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .footer-strip b { color: #2563eb; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="logo">CD</div>
+      <div class="title">
+        <h1>CareyDock Public v1.5.1 · 全栈 AI 编排与多账号协同中枢</h1>
+        <p>把 Google 全家桶 + 本地 CLI + CUA 桌面自动化 + T3 / ORCA 开源客户端拧成一支全自动作战部队</p>
+      </div>
+    </div>
+    <div class="badges">
+      <div class="badge">Node 22 原生零依赖</div>
+      <div class="badge green">100% 本地运行零上传</div>
+      <div class="badge purple">支持 T3 / ORCA 开源适配</div>
+    </div>
+  </div>
+
+  <div class="quote-bar">
+    <div class="quote-main">Carey 老师核心理念：<span>“AI 的事情，人不要去做，交给 AI 去做。”</span></div>
+    <div class="quote-sub">主控拆解 → 多通道十线并行 → 自动质检返修 → 人只负责拍板、发布与最终验收</div>
+  </div>
+
+  <div class="grid">
+    <!-- Column 1 -->
+    <div class="card">
+      <div class="card-head">
+        <h2>① Google 全家桶榨出 5× Ultra 价值</h2>
+        <span class="pill">黄金省额矩阵</span>
+      </div>
+      <p class="sub">预算不够 200 刀/月 Ultra？把一份或多份优惠 Pro 的全部权益分流协同，彻底告别 5h 红墙。</p>
+      <div class="stack">
+        <div class="item">
+          <div class="dot">AG</div>
+          <div>
+            <strong>Antigravity 主控（严控日预算 · 省着用）</strong>
+            <span>只做任务拆解、通道调度与终审；日预算触顶自动切入网页分流，绝不闷头烧空周额度。</span>
+          </div>
+        </div>
+        <div class="item green">
+          <div class="dot">GW</div>
+          <div>
+            <strong>Gemini 网页端（文案 / 调研 / 策划 / 质检）</strong>
+            <span>通过 Chrome 桥接全自动填词、收稿并回传上下文，长文档与九宫格审片零反重力消耗。</span>
+          </div>
+        </div>
+        <div class="item purple">
+          <div class="dot">CB</div>
+          <div>
+            <strong>Google Colab + Flow / Music（音视频引擎）</strong>
+            <span>≤90s 无口播走 Flow，中文对口型与多集漫剧走 Colab 队列，跑完自动 <code>unassign()</code> 防空烧 CCU。</span>
+          </div>
+        </div>
+        <div class="item amber">
+          <div class="dot">5T</div>
+          <div>
+            <strong>5TB Drive + Tailscale 交接 &amp; Cloud 赠金专线</strong>
+            <span>Tailscale 内网 + 5TB Drive 跨机无缝交接；用 Google Cloud 赠金让 AI 架设 24h 稳定独享机房节点不掉线不卡顿。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 2 -->
+    <div class="card">
+      <div class="card-head">
+        <h2>② CUA + Chrome Use 十线并行全自动</h2>
+        <span class="pill amber">一人即一支部队</span>
+      </div>
+      <p class="sub">打通主机、网页、Agent、移动端与本地算力，把日常工作拆成可并行推进的标准化流水线。</p>
+      <div class="flow-box">
+        <div class="mini">
+          <b>🖥️ CUA Driver 后台控制</b>
+          <p>接管桌面应用与浏览器窗口，网页提交、素材下载、九宫格拼图自动串联。</p>
+        </div>
+        <div class="mini">
+          <b>🌐 Chrome 桥接扩展</b>
+          <p>各工位独立浏览器配置，自动核对账号防串号，全自动回传完整长文。</p>
+        </div>
+        <div class="mini">
+          <b>💻 本地 Codex CLI 编程</b>
+          <p>代码开发、重构、单测与修 Bug 默认交本机 CLI 后台执行，主控仅验收。</p>
+        </div>
+        <div class="mini">
+          <b>⏰ 每日 5 节点星级节奏</b>
+          <p>09 / 12 / 13 / 17 / 18 点节奏提醒 + 18:00 离机 AI 接力，关键节点弹窗问询。</p>
+        </div>
+      </div>
+      <div class="item rose" style="margin-top:auto;">
+        <div class="dot">10×</div>
+        <div>
+          <strong>原则上支持「十线并行」· 人只管发布与验收</strong>
+          <span>调研、写稿、编码、出图、视频分镜、数据巡检并行推进；所有外发、付费、上线强制人工确认。</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 3 -->
+    <div class="card">
+      <div class="card-head">
+        <h2>③ T3 / ORCA 开源适配与手机端闭环</h2>
+        <span class="pill teal">合规开源扩展</span>
+      </div>
+      <p class="sub">开源代码透明可审，默认适配 T3 Code，也可直接交 AI 重新编译接入 ORCA 等开源客户端。</p>
+      <div class="step-list">
+        <div class="step">
+          <b>Step 1 · 先装官方原版 T3 并登录绑定手机</b>
+          <p>官方原版带有手机端远程连接；先登录并完成配对，凭证安全沉淀在 <code>~/.t3/userdata</code>。</p>
+        </div>
+        <div class="step teal">
+          <b>Step 2 · 保留数据安装 CareyDock 适配层</b>
+          <p>不清空 <code>~/.t3/userdata</code> 直接接入 CareyDock：顶栏/侧栏工作台与手机端远程控盘同时兼得！</p>
+        </div>
+        <div class="step amber">
+          <b>Step 3 · T3 官方出新版？3 分钟无损热更新</b>
+          <p>让 AI 临时还原官方原版 T3 → 走官方更新验证手机重连 → 再重新套用 CareyDock 补丁完成升级。</p>
+        </div>
+      </div>
+      <div class="item green">
+        <div class="dot">✓</div>
+        <div>
+          <strong>可插拔生态（含 MediaDock 5 端手机排版演示）</strong>
+          <span>内嵌新媒体工作台：搜热点、一鱼多吃、公众号/小红书/抖音/知乎/X 手机仿真排版、纯访客巡检与防限流自检。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-strip">
+    <div><b>CareyDock Public v1.5.1</b> · MIT Open Source · 脱敏公开版架构示意</div>
+    <div>零敏感信息 · 127.0.0.1 本机默认监听 · <b>http://127.0.0.1:4399/dock</b> &amp; <b>/workbench</b></div>
+  </div>
+</body>
+</html>

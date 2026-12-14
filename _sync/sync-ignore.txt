@@ -1,0 +1,25 @@
+# 运行态数据库与锁文件（严禁多机通过网盘双向同步，改为同步 _hub/snapshots/）
+_hub/data/**
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.log
+*.tmp
+
+# 开发构建缓存与大体积临时文件
+node_modules/**
+.next/**
+.nuxt/**
+.turbo/**
+.vite/**
+__pycache__/**
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 视频/渲染中间临时帧（成品包仍会保留）
+**/frames/**
+**/tmp/**
+**/temp/**

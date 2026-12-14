@@ -1,0 +1,16 @@
+{
+  "name": "careydock-hub",
+  "version": "1.5.1",
+  "private": true,
+  "type": "module",
+  "description": "CareyDock Public · local MCP and scheduling hub",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "bridge": "node src/mcp-stdio-bridge.mjs",
+    "check": "node --check src/server.mjs && node --check src/db.mjs && node --check src/mcp-handler.mjs && node --check src/mcp-stdio-bridge.mjs && node --check src/sync-runner.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT"
+}

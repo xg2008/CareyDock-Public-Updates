@@ -1,0 +1,26 @@
+{
+  "office-b": [
+    "主控工作站",
+    "control"
+  ],
+  "office-a": [
+    "工位 A",
+    "alpha"
+  ],
+  "office-c": [
+    "工位 B",
+    "bravo"
+  ],
+  "office-d": [
+    "工位 C",
+    "charlie"
+  ],
+  "home-main": [
+    "家里主机",
+    "home"
+  ],
+  "hub-macmini": [
+    "Mac 中枢",
+    "hub"
+  ]
+}

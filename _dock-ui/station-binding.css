@@ -1,0 +1,11 @@
+#geminiStationBinding { margin: 8px 10px; font-size: 12px; color: inherit; }
+#geminiStationBinding label { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+#geminiStationBinding input, #geminiStationBinding select, #geminiStationBinding button {
+  color: inherit; background: var(--t3-card-bg, Canvas); border: 1px solid var(--t3-border, GrayText);
+  border-radius: 5px; font: inherit; padding: 3px 6px; max-width: 100%; box-sizing: border-box;
+}
+#geminiStationBinding button { cursor: pointer; }
+#geminiStationBinding button:disabled { opacity: .6; }
+#geminiStationBinding [role=status] { display: block; font-size: 11px; color: var(--t3-muted, inherit); overflow-wrap: anywhere; }
+#geminiStationBinding [data-url] { width: 100%; }
+#geminiStationBinding [hidden] { display: none; }

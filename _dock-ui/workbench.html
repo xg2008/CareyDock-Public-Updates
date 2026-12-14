@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareyDock 每日分工节奏工作台</title>
+  <link rel="stylesheet" href="/workbench.css" />
+  <link rel="stylesheet" href="/station-binding.css" />
+  <link rel="stylesheet" href="/handoff.css" />
+</head>
+<body>
+  <div class="wb-shell">
+    <!-- 顶部栏：品牌 + 时间 + 日期切换 + 系统设置 -->
+    <header class="wb-header">
+      <div class="wb-header-left">
+        <div class="wb-brand">
+          <span class="wb-orb" id="wbOrb" title="CareyDock Hub 实时连接"></span>
+          <span class="wb-brand-title">CareyDock 每日分工工作台</span>
+          <span class="wb-sync-pill" id="wbSyncPill">全端实时同步</span>
+        </div>
+        <div class="wb-clock" id="wbClock">--:--:--</div>
+      </div>
+
+      <div class="wb-header-right">
+        <button class="wb-btn-ghost" type="button" id="weekReview">周计划审阅</button>
+        <button class="wb-btn-ghost" type="button" data-handoff-open>项目交接</button>
+        <div class="wb-date-nav">
+          <button class="wb-icon-btn" id="btnPrevDay" title="前一天">‹</button>
+          <input type="date" class="wb-date-input" id="wbDateInput" />
+          <button class="wb-btn-ghost" id="btnToday">今天</button>
+          <button class="wb-icon-btn" id="btnNextDay" title="后一天">›</button>
+        </div>
+
+        <label class="wb-toggle-inline" title="到 09:00 / 12:00 / 13:00 / 17:00 / 18:00 时同时触发 Windows 桌面轻提示">
+          <input type="checkbox" id="chkWindowsToast" />
+          <span>桌面提醒</span>
+        </label>
+
+        <button class="wb-btn-ghost" id="btnVideoDecisionWb" title="按时长、是否说话与是否多集自动对比 Flow / Colab MiniMax H3 / Wan+Qwen-S2V / MAGI-2 并弹窗拍板">🎬 视频决策</button>
+        <button class="wb-btn-ghost" id="btnLogIncidentWb" title="记录本机某资源缺额或人工手动换号（进入下周调优周报）">📝 缺额登记</button>
+        <button class="wb-btn-ghost" id="btnWeeklyReviewWb" title="生成四工位本周资源水位与缺额调优周报">📊 周报</button>
+        <small hidden role="status" id="panelUpdateStatus"></small>
+        <button class="wb-icon-btn" id="btnTheme" title="切换深色 / 浅色主题">◐</button>
+        <button class="wb-icon-btn" id="btnReload" title="刷新同步">↻</button>
+      </div>
+    </header>
+
+    <!-- ① 页面最顶上：选择本机为哪个工位（下面所有工作与节奏均围绕此工位展开） -->
+    <section class="wb-station-picker">
+      <div class="wb-station-picker-head">
+        <div class="wb-step-label">
+          <span class="wb-step-num">1</span>
+          <strong>本机工位</strong>
+          <span class="wb-muted">选择当前这台电脑对应的工位，下方工作台与每日提醒全部围绕此工位展开</span>
+        </div>
+        <div class="wb-station-select-wrap">
+          <select id="wbLocalStationSelect" class="wb-select wb-station-select"></select>
+        </div>
+      </div>
+  <section id="geminiStationBinding" aria-label="Gemini 工位绑定">
+    
+    <span role="status" aria-live="polite"></span>
+    <form hidden>
+      <label>浏览器配置 <select name="profile" required></select></label>
+      <label>Google 邮箱 <input name="email" type="email" required autocomplete="off"></label>
+      <button type="submit">保存绑定</button>
+    </form>
+    <button type="button" data-edit hidden>编辑绑定</button>
+    <button type="button" data-retry hidden>重试连接</button>
+    <button type="button" data-auth hidden>连接 Google</button>
+    <input data-url readonly hidden aria-label="本机回传地址">
+  </section>
+      <div class="wb-plan-date-pills" id="wbPlanDatePills"></div><div id="stationStrip"></div>
+    </section>
+
+    <!-- ② AI 自动分工（紧跟在选择工位之后、工位分工卡片之前） -->
+    <section class="wb-auto-section" id="wbAutoSection">
+      <!-- 草案待确认横幅 -->
+      <div class="wb-confirm-banner hidden" id="wbConfirmBanner">
+        <div class="wb-confirm-info">
+          <span class="wb-confirm-pill">AI 分工草案待确认</span>
+          <span id="wbConfirmText">AI 已排好今日各工位分工，请审阅下方卡片内容，确认后立即发送至各工位卡片并同步到全部 CareyDock。</span>
+        </div>
+        <div class="wb-confirm-actions">
+          <button class="wb-btn-ghost" id="btnToggleDraftEditor">修改安排</button>
+          <button class="wb-btn-primary" id="btnConfirmPlan">确认发送至卡片并同步全部 CareyDock</button>
+        </div>
+      </div>
+
+      <!-- 已确认极简状态条（点击可展开重排/追加） -->
+      <div class="wb-confirmed-strip hidden" id="wbConfirmedStrip">
+        <div class="wb-confirmed-left">
+          <span class="wb-step-num done">2</span>
+          <strong id="wbConfirmedTitle">今日分工已确认并同步至全部 CareyDock</strong>
+          <span class="wb-muted" id="wbConfirmedMeta"></span>
+        </div>
+        <div class="wb-confirmed-actions">
+          <button class="wb-btn-ghost" id="btnQuickAddTask">+ 本机加一项</button>
+          <button class="wb-btn-ghost" id="btnOpenComposer">展开 AI 自动分工 / 补充排班</button>
+        </div>
+      </div>
+
+      <!-- AI 自动分工录入面板 -->
+      <div class="wb-composer" id="wbComposer">
+        <div class="wb-composer-head">
+          <div class="wb-step-label">
+            <span class="wb-step-num">2</span>
+            <div>
+              <h2 class="wb-section-title">AI 自动分工 → 确认后发送至各工位卡片并全 CareyDock 同步</h2>
+              <p class="wb-section-sub">输入今日工作安排（可写明主控工作站/工位 B/工位 C/工位 A、上午/下午、或“下班后AI续跑”），也可在 T3 对话中让 AI 直接写入草案。</p>
+            </div>
+          </div>
+          <button class="wb-btn-ghost hidden" id="btnCollapseComposer">收起</button>
+        </div>
+        <textarea
+          id="wbRawBrief"
+          class="wb-textarea"
+          rows="3"
+          placeholder="每行输入一项工作，例如：&#10;1. 示例品牌微信群AI自动接单机器人单测（工位 B）&#10;2. 示例项目8大业务子站现网体检与补齐（工位 C，下班后未完成交AI续跑）&#10;3. 原创故事星际小熊自媒体定位与第1集漫剧分镜（工位 A）&#10;4. 餐饮/家居企业AI工作台交付标准与宣传矩阵（主控工作站）"
+        ></textarea>
+        <div class="wb-composer-foot">
+          <div class="wb-composer-opts">
+            <label class="wb-select-wrap">
+              <span>未指明归属时默认</span>
+              <select id="wbDraftDefaultMachine" class="wb-select">
+                <option value="">自动按 CareyDock 角色与额度分配（推荐）</option>
+              </select>
+            </label>
+            <label class="wb-toggle-inline">
+              <input type="checkbox" id="chkAppendMode" />
+              <span>追加到现有分工（不覆盖）</span>
+            </label>
+          </div>
+          <div class="wb-composer-btns">
+            <button class="wb-btn-ghost" id="btnCopyAiPrompt">复制给 T3 AI 深度分工</button>
+            <button class="wb-btn-primary" id="btnGenerateDraft">AI 自动分工（生成待确认草案）</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 每日 5 大节奏时间轴（后台 09:00 / 12:00 / 13:00 / 17:00 / 18:00 照常自动触发，界面隐藏省空间） -->
+    <section class="wb-rhythm-bar hidden" id="wbRhythmBar"></section>
+
+    <!-- ③ 主工作区：左侧【本机工位卡片 + 默认折叠的其他工位只读卡片】｜右侧【本机巡检与 18:00 夜班交接】 -->
+    <main class="wb-grid">
+      <div class="wb-left-col">
+        <!-- 本机工位主卡片（全功能可勾选：取消 / 延迟 / 完成 / 18:00 AI 续跑） -->
+        <section id="wbPrimaryCardWrap"></section>
+
+        <!-- 其他工位分工：默认用下拉按钮隐藏，点击后展开查看（每个工位独立一张卡片，仅可查看、无法操作） -->
+        <section class="wb-others-wrap" id="wbOthersWrap"></section>
+      </div>
+
+      <aside class="wb-aside">
+        <section class="wb-panel" id="wbSummaryPanel"></section>
+        <section class="wb-panel" id="wbCheckpointPanel"></section>
+        <section class="wb-panel" id="wbOvernightPanel"></section>
+        <section class="wb-panel" id="wbLogPanel"></section>
+        <section class="wb-panel" id="wbDailySummaryPanel"></section>
+        <section class="wb-panel" id="wbTomorrowPlanPanel"></section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 快速给本机工位新增单条任务弹窗 -->
+  <div class="wb-modal-backdrop hidden" id="wbAddModal">
+    <div class="wb-modal">
+      <div class="wb-modal-head">
+        <h3 id="wbAddModalTitle">新增任务到本机工位</h3>
+        <button class="wb-icon-btn" id="btnCloseAddModal">✕</button>
+      </div>
+      <div class="wb-modal-body">
+        <label class="wb-field">
+          <span>任务标题</span>
+          <input type="text" id="addTitle" class="wb-input" placeholder="例如：整理餐饮行业 AI 工作台演示清单" />
+        </label>
+        <label class="wb-field">
+          <span>补充说明 / 交付标准（可选）</span>
+          <textarea id="addDesc" class="wb-textarea" rows="2" placeholder="做到什么程度算完成、产物放哪里"></textarea>
+        </label>
+        <div class="wb-field-row">
+          <label class="wb-field">
+            <span>分配工位</span>
+            <select id="addMachine" class="wb-select"></select>
+          </label>
+          <label class="wb-field">
+            <span>执行时段</span>
+            <select id="addSlot" class="wb-select">
+              <option value="morning">上午 09:00–12:00</option>
+              <option value="afternoon" selected>下午 13:00–17:00</option>
+              <option value="buffer">收尾 17:00–18:00</option>
+              <option value="overnight">夜间 18:00+ AI接力</option>
+            </select>
+          </label>
+          <label class="wb-field">
+            <span>优先级</span>
+            <select id="addPriority" class="wb-select">
+              <option value="P0">P0 紧急必保</option>
+              <option value="P1" selected>P1 今日重点</option>
+              <option value="P2">P2 有空推进</option>
+            </select>
+          </label>
+        </div>
+        <label class="wb-toggle-inline">
+          <span>项目星级</span><select id="addStars" class="wb-select"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3" selected>★★★</option><option value="2">★★</option><option value="1">★</option></select>
+          <input id="addMinutes" type="number" min="5" max="720" value="60" style="width:72px" class="wb-select" aria-label="预计分钟数"> 分钟
+        </label>
+        <label class="wb-toggle-inline"><input type="checkbox" id="addFixed"> 锁定所选时段，不自动顺延</label>
+        <label class="wb-toggle-inline">
+          <input type="checkbox" id="addOvernight"  />
+          <span>18:00 下班前若未完成，允许 AI 开着电脑继续完成</span>
+        </label>
+      </div>
+      <div class="wb-modal-foot">
+        <button class="wb-btn-ghost" id="btnCancelAdd">取消</button>
+        <button class="wb-btn-primary" id="btnSubmitAdd">添加到卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一键布置审核与发单弹窗（立刻建好桌面文件夹，写好提示词，人工审核后一键发送新开 T3 对话） -->
+  <div class="wb-modal-backdrop hidden" id="wbDispatchModal">
+    <div class="wb-modal wb-modal-wide">
+      <div class="wb-modal-head">
+        <div>
+          <h3 id="wbDispatchTitle">🚀 一键安排 · 人工审核并发送</h3>
+          <div class="wb-muted" id="wbDispatchSubtitle"></div>
+        </div>
+        <button class="wb-icon-btn" id="btnCloseDispatchModal">✕</button>
+      </div>
+      <div class="wb-modal-body">
+        <div class="wb-folder-bar">
+          <div class="wb-folder-info">
+            <span class="wb-folder-tag">桌面文件夹已创建</span>
+            <code class="wb-folder-path" id="wbDispatchFolderPath"></code>
+          </div>
+          <button class="wb-btn-ghost" id="btnOpenDesktopFolder" type="button">📂 打开文件夹</button>
+        </div>
+
+        <label class="wb-field">
+          <span>已自动写好执行提示词（人工审阅，可直接修改补充后再发送）</span>
+          <textarea id="wbDispatchPrompt" class="wb-textarea wb-dispatch-textarea" rows="13"></textarea>
+        </label>
+      </div>
+      <div class="wb-modal-foot wb-dispatch-foot">
+        <button class="wb-btn-ghost" id="btnDispatchOpenOnly" type="button" title="在 T3 打开该桌面项目文件夹并复制提示词，方便你手动选模型后 Ctrl+V 发送">📋 仅在 T3 打开文件夹并复制提示词</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="wb-btn-ghost" id="btnCancelDispatch" type="button">稍后</button>
+          <button class="wb-btn-primary" id="btnConfirmDispatch" type="button">🚀 确认发送并新开 T3 对话开始工作</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 缺额 / 手动调号登记弹窗（记录单机缺额与人工调整，供下周调优周报使用） -->
+  <div class="wb-modal-backdrop hidden" id="wbIncidentModal">
+    <div class="wb-modal">
+      <div class="wb-modal-head">
+        <h3>📝 记录缺额 / 手动换号调整</h3>
+        <button class="wb-icon-btn" id="btnCloseIncidentModal">✕</button>
+      </div>
+      <div class="wb-modal-body">
+        <div class="wb-field-row">
+          <label class="wb-field">
+            <span>工位</span>
+            <select id="incMachine" class="wb-select"></select>
+          </label>
+          <label class="wb-field">
+            <span>账号</span>
+            <select id="incAccount" class="wb-select">
+              <option value="pro-2">pro-2</option>
+              <option value="pro-1">pro-1</option>
+              <option value="pro-3">pro-3</option><option value="pro-4">pro-4</option>
+              <option value="shared-gpt-pro">chatgpt</option>
+            </select>
+          </label>
+          <label class="wb-field">
+            <span>耗尽 / 受限资源</span>
+            <select id="incResource" class="wb-select">
+              <option value="antigravity-5h">Antigravity 5h 限额</option>
+              <option value="antigravity-weekly">Antigravity 周限额</option>
+              <option value="gemini-web">Gemini 网页端额度</option>
+              <option value="codex">Codex 额度</option>
+              <option value="flow">Flow 积分</option>
+              <option value="flow-music">Flow Music 额度</option>
+              <option value="colab">Colab CCU</option>
+              <option value="api">API 赠金</option>
+            </select>
+          </label>
+        </div>
+        <label class="wb-field">
+          <span>关联任务 / 业务线（可选）</span>
+          <input type="text" id="incTaskTitle" class="wb-input" placeholder="例如：原创故事星际小熊第1集分镜 / 示例品牌双图融合" />
+        </label>
+        <div class="wb-field-row" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+          <label class="wb-field">
+            <span>你手动做了什么调整</span>
+            <input type="text" id="incManualAction" class="wb-input" placeholder="例如：改走 Gemini 网页端 / 暂切至备用号 / 暂停等 5h 重置" />
+          </label>
+          <label class="wb-field">
+            <span>切换目标账号（如有）</span>
+            <input type="text" id="incSwitchedTo" class="wb-input" placeholder="如未换号可留空" />
+          </label>
+        </div>
+        <label class="wb-field">
+          <span>补充备注（卡顿耗时、原因或下周优化想法）</span>
+          <textarea id="incNote" class="wb-textarea" rows="2" placeholder="例如：上午刚跑 2 轮就掉到 2%，下周该业务线全程优先 Gemini 网页 + Colab"></textarea>
+        </label>
+      </div>
+      <div class="wb-modal-foot">
+        <button class="wb-btn-ghost" id="btnCancelIncident" type="button">取消</button>
+        <button class="wb-btn-primary" id="btnSubmitIncident" type="button">记入单机与中枢台账</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 四工位资源水位与缺额调优周报弹窗 -->
+  <div class="wb-modal-backdrop hidden" id="wbWeeklyModal">
+    <div class="wb-modal wb-modal-wide">
+      <div class="wb-modal-head">
+        <div>
+          <h3 id="wbWeeklyTitle">📊 四工位资源缺额与下周调优周报</h3>
+          <div class="wb-muted" id="wbWeeklySubtitle">基于本机本地 JSONL 与中枢聚合台账自动生成</div>
+        </div>
+        <button class="wb-icon-btn" id="btnCloseWeeklyModal">✕</button>
+      </div>
+      <div class="wb-modal-body">
+        <pre class="wb-report-pre" id="wbWeeklyContent">正在汇总本周数据...</pre>
+      </div>
+      <div class="wb-modal-foot">
+        <button class="wb-btn-ghost" id="btnCopyWeeklyReport" type="button">📋 复制 Markdown 周报</button>
+        <button class="wb-btn-primary" id="btnDoneWeeklyModal" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🎬 视频平台自动分流与优劣势决策弹窗 -->
+  <div class="wb-modal-backdrop hidden" id="wbVideoDecisionModal">
+    <div class="wb-modal wb-modal-wide">
+      <div class="wb-modal-head">
+        <div>
+          <h3>🎬 视频生成平台决策（Flow vs Colab 多引擎）</h3>
+          <div class="wb-muted">90 秒内不含说话优先 Flow；含中文说话或连续多集长系列优先本账号 Colab（MiniMax H3 / Wan+Qwen-S2V / MAGI-2）</div>
+        </div>
+        <button class="wb-icon-btn" id="btnCloseVideoDecision">✕</button>
+      </div>
+      <div class="wb-modal-body">
+        <div class="wb-field-row" style="grid-template-columns: 2fr 1fr;">
+          <label class="wb-field">
+            <span>视频名称</span>
+            <input type="text" id="vdTitle" class="wb-input" placeholder="例如：原创故事星际小熊第1集 / 新品发布会开场视频" />
+          </label>
+          <label class="wb-field">
+            <span>预计时长（秒）</span>
+            <input type="number" id="vdDuration" class="wb-input" value="30" min="5" max="1800" />
+          </label>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 10px;">
+          <label class="wb-toggle-inline"><input type="checkbox" id="vdSpeech" /><span>含人物说话 / 对白</span></label>
+          <label class="wb-toggle-inline"><input type="checkbox" id="vdChinese" /><span>中文口播 / 对口型</span></label>
+          <label class="wb-toggle-inline"><input type="checkbox" id="vdSeries" /><span>连续多集长系列（漫剧/短剧）</span></label>
+          <button type="button" class="wb-btn-ghost" id="btnRefreshVideoDecision" style="margin-left:auto;">↻ 重新评估</button>
+        </div>
+        <div class="wb-chip" id="vdSummary" style="display:block;margin-bottom:10px;">等待评估...</div>
+        <div id="vdOptions"></div>
+        <label class="wb-field" style="margin-top:8px;">
+          <span>镜头/分镜提示词或对白摘要（选定 Colab 后自动入队）</span>
+          <textarea id="vdPrompt" class="wb-textarea" rows="3" placeholder="输入画面描述、风格或中文对白..."></textarea>
+        </label>
+      </div>
+      <div class="wb-modal-foot">
+        <button class="wb-btn-ghost" id="btnCancelVideoDecision" type="button">取消</button>
+        <button class="wb-btn-primary" id="btnConfirmVideoDecision" type="button">✅ 确认采用所选引擎并派单</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wb-toast" id="wbToast"></div>
+  <script src="/inbox-host.js"></script>
+  
+  <script src="/week-review.js"></script>
+  <script src="/workbench.js" ></script>
+  <script src="/video-decision.js"></script>
+  <script src="/station-binding.js"></script>
+  <script src="/handoff.js"></script>
+</body>
+</html>

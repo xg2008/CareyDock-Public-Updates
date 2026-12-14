@@ -1,0 +1,6 @@
+执行本机 CareyDock 的 Gemini Web 额度刷新。这个任务只读取已登录的官方用量页，并写回本机中枢。
+
+1. 用 T3 preview_status 查看浏览器配置，使用已验证的持久化 Firefox 配置（配置名 Firefox）。分别以 open:false、reuseExistingTab:false 打开 https://gemini.google.com/usage、https://gemini.google.com/u/1/usage、https://gemini.google.com/u/2/usage。可以并行打开；只操作本次创建的标签页。
+2. 从 _scripts/gemini-usage-page.js 读取完整文件，并用 preview_evaluate 在每个标签页执行该表达式，只收集返回的 value。若为空，等页面加载再重试一次。按页面可见身份读取，保留实际值，不访问 Cookie、登录密钥、聊天记录或未公开接口。
+3. 将获取的非空 value 放入 {"samples":[...]}，用本机 PowerShell Invoke-RestMethod POST 到 http://127.0.0.1:4399/api/gemini-web/quotas/sync，Content-Type 为 application/json。直接用 JSON 原值，别重录或估算。少于三个照常提交已读到的结果；零条也提交空数组。中枢会验证账号身份、时间和百分比。
+4. 关闭本次新开的标签页。只报告中枢确认的更新数量与失败情况，不显示邮箱。已成功读取的账号无需额外刷新。任务执行过程中无需询问用户。
